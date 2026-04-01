@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ultimate Cat Fact Robot</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      margin: 0;
+    }
+
+    h1 { margin-top: 20px; }
+
+    /* LOCK SCREEN */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #000000, #1a1a1a);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    #lockScreen input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      margin-top: 10px;
+    }
+
+    #lockScreen button {
+      margin-top: 10px;
+    }
+
+    #errorMsg {
+      color: red;
+      margin-top: 10px;
+      height: 20px;
+    }
+
+    .robot {
+      margin-top: 40px;
+      display: inline-block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .head {
+      width: 140px;
+      height: 140px;
+      background: #1e90ff;
+      border-radius: 15px;
+      position: relative;
+      box-shadow: 0 0 20px #1e90ff;
+    }
+
+    .eye {
+      width: 25px;
+      height: 25px;
+      background: #00ffcc;
+      border-radius: 50%;
+      position: absolute;
+      top: 45px;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+
+    .left { left: 30px; }
+    .right { right: 30px; }
+
+    .mouth {
+      width: 70px;
+      height: 12px;
+      background: #00ffcc;
+      position: absolute;
+      bottom: 30px;
+      left: 35px;
+      border-radius: 5px;
+      transition: 0.1s;
+    }
+
+    .talking { height: 25px; }
+    .happy { background: #00ffcc; }
+    .excited { background: #ff00ff; }
+    .error { background: red; }
+
+    .antenna {
+      width: 6px;
+      height: 30px;
+      background: #00ffcc;
+      position: absolute;
+      top: -30px;
+      left: 67px;
+    }
+
+    .antenna::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: #ff00ff;
+      border-radius: 50%;
+      position: absolute;
+      top: -10px;
+      left: -3px;
+      box-shadow: 0 0 10px #ff00ff;
+    }
+
+    .body {
+      width: 160px;
+      height: 160px;
+      background: #4682b4;
+      margin: 15px auto;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(70,130,180,0.6);
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(45deg, #00ffcc, #00bfff);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #00ffcc;
+    }
+
+    #fact {
+      margin: 30px auto;
+      max-width: 600px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 10px;
+      min-height: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <h2>🔒 Enter Password</h2>
+  <input type="password" id="passwordInput" placeholder="Password">
+  <button onclick="checkPassword()">Unlock</button>
+  <div id="errorMsg"></div>
+</div>
+
+<h1>🤖 Ultimate Cat Fact Robot</h1>
+
+<div class="robot">
+  <div class="head">
+    <div class="antenna"></div>
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div id="mouth" class="mouth happy"></div>
+  </div>
+  <div class="body"></div>
+</div>
+
+<br>
+<button onclick="giveFact()">Get Cat Fact 🐱</button>
+
+<div id="fact">Press the button!</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8a4c0c9b2.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const mouth = document.getElementById("mouth");
+  const factEl = document.getElementById("fact");
+  const music = document.getElementById("bgMusic");
+
+  function checkPassword() {
+    const input = document.getElementById("passwordInput").value;
+    if (input === "cat-facts") {
+      document.getElementById("lockScreen").style.display = "none";
+    } else {
+      document.getElementById("errorMsg").innerText = "Wrong password";
+    }
+  }
+
+  function animateTalking(duration = 3000) {
+    let interval = setInterval(() => {
+      mouth.classList.toggle("talking");
+    }, 150);
+    setTimeout(() => clearInterval(interval), duration);
+  }
+
+  async function giveFact() {
+    factEl.innerText = "Loading...";
+    mouth.className = "mouth excited";
+
+    try {
+      const res = await fetch("https://catfact.ninja/fact");
+      const data = await res.json();
+
+      factEl.innerText = data.fact;
+      mouth.className = "mouth happy";
+      animateTalking(4000);
+
+      if (music.paused) {
+        music.volume = 0.2;
+        music.play();
+      }
+
+    } catch {
+      factEl.innerText = "Error getting fact 😢";
+      mouth.className = "mouth error";
+    }
+  }
+</script>
+
+</body>
+</html>
